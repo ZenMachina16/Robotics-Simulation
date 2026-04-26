@@ -1,0 +1,77 @@
+clc;
+clear;
+close all;
+% Link lengths
+a1 = 5;
+a2 = 3;
+% Threshold
+epsilon = 0.01;
+% Start and End points
+w0 = [0; 2];
+w1 = [6; 5];
+trajectory = BDA(w0, w1, a1, a2, epsilon);
+% ----------- ANIMATION -----------
+figure;
+axis equal;
+grid on;
+xlabel('X');
+ylabel('Y');
+title('BDA Straight Line Motion (Animated)');
+for i = 1:size(trajectory,2)
+% Current point
+w = trajectory(:,i);
+% Get joint angles
+q = IK(w, a1, a2);
+theta1 = q(1);
+theta2 = q(2);
+% Joint positions
+x1 = a1*cos(theta1);
+y1 = a1*sin(theta1);
+x2 = x1 + a2*cos(theta1 + theta2);
+y2 = y1 + a2*sin(theta1 + theta2);
+% Plot robot
+plot([0 x1 x2], [0 y1 y2], 'o-', 'LineWidth', 2);
+hold on;
+% Plot full straight-line path
+plot(trajectory(1,:), trajectory(2,:), '--r');
+% Plot start and end points
+plot(w0(1), w0(2), 'ro', 'MarkerFaceColor', 'r');
+plot(w1(1), w1(2), 'go', 'MarkerFaceColor', 'g');
+axis([-10 10 -10 10]);
+drawnow;
+pause(0.05);
+hold off;
+end
+
+function pts = BDA(w0, w1, a1, a2, epsilon)
+q0 = IK(w0, a1, a2);
+q1 = IK(w1, a1, a2);
+qm = (q0 + q1) / 2; % actual mid-point
+wm = FK(qm, a1, a2);
+wM = (w0 + w1) / 2; % desired mid-point
+err = norm(wm - wM);
+if err <= epsilon
+pts = [w0, w1];
+else
+pts1 = BDA(w0, wM, a1, a2, epsilon);
+pts2 = BDA(wM, w1, a1, a2, epsilon);
+pts = [pts1(:,1:end-1), pts2];
+end
+end
+function q = IK(w, a1, a2)
+x = w(1);
+y = w(2);
+c2 = (x^2 + y^2 - a1^2 - a2^2)/(2*a1*a2);
+c2 = max(min(c2,1),-1);
+s2 = sqrt(1 - c2^2);
+theta2 = atan2(s2, c2);
+theta1 = atan2(y,x) - atan2(a2*s2, a1 + a2*c2);
+q = [theta1; theta2];
+end
+function w = FK(q, a1, a2)
+theta1 = q(1);
+theta2 = q(2);
+x = a1*cos(theta1) + a2*cos(theta1 + theta2);
+y = a1*sin(theta1) + a2*sin(theta1 + theta2);
+w = [x; y];
+end
