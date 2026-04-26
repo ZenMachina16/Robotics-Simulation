@@ -1,0 +1,56 @@
+clc;
+clear;
+close all;
+%% Link lenghts
+L1=1;
+L2=0.8;
+L3=0.6;
+%% Joint angles(degrees)
+theta1 = 10; % X-axis rotation
+theta2 = 90; % Y-axis rotation
+theta3 = 90; % Z-axis rotation
+% Convert to radians
+t1 = deg2rad(theta1);
+t2 = deg2rad(theta2);
+t3 = deg2rad(theta3);
+%%% Rotation Transformation Matrices
+% R1 : Rotation about X axis (R01 = from frame 0 to 1) R01 = [1 0 0
+
+0 cos(t1) -sin(t1);
+0 sin(t1) cos(t1)];
+% R2 : Rotation about Y axis (R12 = from frame 1 to 2)
+R12 = [cos(t2) 0 sin(t2);
+
+0 1 0;
+-sin(t2) 0 cos(t2)];
+% R3 : Rotation about Z axis (R23 = from frame 2 to 3) R23 = [cos(t3) -
+sin(t3) 0;
+sin(t3) cos(t3) 0;
+0 0 1];
+% Final rotation matrix
+R03 = R01 * R12 * R23;
+disp('Final Rotation Transformation Matrix(R03):');
+disp(R03);
+%%.....Poaition vectors
+P01 = [L1*cos(t1);L1*sin(t1);0];
+P12 = [L2*cos(t2); L2*sin(t2); 0];
+P23 = [L3*cos(t3); L3*sin(t3); 0];
+% Coordinate transformations
+P02 = P01 + R01 * P12;
+P03 = P02 + R01 * R12 * P23;
+disp('End Effector Position Vector;');
+disp(P03);
+%%.........Plot Manipulator(Projection on XY)
+P0 = [0;0];
+P1 = P01(1:2);
+P2 = P02(1:2);
+P3 = P03(1:2);
+figure;
+plot([P0(1) P1(1) P2(1) P3(1)], ...
+[P0(2) P1(2) P2(2) P3(2)], ...
+'-o','LineWidth',2);
+grid on;
+axis equal;
+xlabel('X-axis');
+ylabel('Y-axis');
+title('3-DOF Manipulator using Given Rotation Matrices');
