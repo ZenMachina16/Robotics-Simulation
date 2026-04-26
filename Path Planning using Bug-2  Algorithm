@@ -1,0 +1,74 @@
+clc;
+clear;
+close all;
+start = [1, 1];
+goal = [9, 9];
+step_size = 0.03;
+threshold = 0.1;
+robot = start;
+path = robot;
+%% Obstacle
+center = [5, 5];
+theta = linspace(0, 2*pi, 200);
+r = 1.5 + 0.3*sin(3*theta) + 0.2*cos(5*theta);
+obs_x = center(1) + r .* cos(theta);
+obs_y = center(2) + r .* sin(theta);
+%% Plot Setup
+figure;
+hold on; grid on;
+axis([0 10 0 10]);
+% Start & Goal
+plot(start(1), start(2), 'go', 'MarkerSize', 10, 'LineWidth', 2);
+plot(goal(1), goal(2), 'ro', 'MarkerSize', 10, 'LineWidth', 2);
+% Draw blob obstacle
+fill(obs_x, obs_y, 'r');
+% M-line
+plot([start(1) goal(1)], [start(2) goal(2)], '--k');
+title('Bug-2 with Liquid Blob Obstacle');
+%% BUG-2 Variables
+following_boundary = false;
+hit_point = [];
+boundary_index = 1;
+% Dense boundary points (already smooth)
+boundary = [obs_x' obs_y'];
+%% Main Loop
+while norm(robot - goal) > threshold
+% Move toward goal
+direction = (goal - robot);
+direction = direction / norm(direction);
+next_pos = robot + step_size * direction;
+% Check collision with blob
+in = inpolygon(next_pos(1), next_pos(2), obs_x, obs_y);
+if ~following_boundary
+if in
+following_boundary = true;
+
+hit_point = robot;
+% Find nearest boundary point
+dists = vecnorm(boundary - robot, 2, 2);
+[~, boundary_index] = min(dists);
+else
+robot = next_pos;
+end
+else
+boundary_index = boundary_index + 1;
+if boundary_index > size(boundary,1)
+boundary_index = 1;
+end
+robot = boundary(boundary_index,:);
+% Check M-line condition
+dist_to_line = abs(det([goal-start; robot-start])) / norm(goal-start);
+if dist_to_line < 0.05 && norm(robot - goal) < norm(hit_point - goal)
+following_boundary = false;
+end
+end
+% Store path
+path = [path; robot];
+% Animation
+plot(robot(1), robot(2), 'b.');
+drawnow limitrate
+pause(0.01)
+end
+%% Final Path
+plot(path(:,1), path(:,2), 'b', 'LineWidth', 2);
+legend('Start','Goal','Obstacle','M-line','Path');
