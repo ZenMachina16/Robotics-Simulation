@@ -1,0 +1,70 @@
+For 2-Axis Manipulator:
+clc;
+clear;
+close all;
+% Link Lengths
+a1 = 5;
+a2 = 3;
+%Range of joint angles
+theta1 = linspace(-pi, pi, 100); % Joint angle for link 1
+theta2 = linspace(-pi, pi, 100); % Joint angle for link 2
+% Initialization arrays
+X = [];
+Y = [];
+% Calculate workspace points
+for i = 1:length(theta1)
+for j = 1:length(theta2)
+% End-Effector Positions
+x = a1*cos(theta1(i)) + a2*cos(theta1(i) + theta2(j));
+y = a1*sin(theta1(i)) + a2*sin(theta1(i) + theta2(j));
+X = [X x];
+Y = [Y y];
+end
+end
+% Plot Workspace
+figure
+plot(X, Y, '.', 'MarkerSize',5);
+axis equal
+grid on
+xlabel('X Position');
+ylabel('Y Position');
+title('Workspace of the 2-Axis PLanar Robot');
+
+For 3-axis Manipulator:
+clc;
+clear;
+close all;
+% Link Lengths
+a1 = 5;
+a2 = 3;
+a3 = 2;
+%Range of joint angles
+theta1 = linspace(-pi, pi, 50); % Joint angle for link 1
+theta2 = linspace(-pi, pi, 50); % Joint angle for link 2
+theta3 = linspace(-pi, pi, 50); % Joint angle for link 3
+% Initialization arrays
+X = [];
+Y = [];
+% Calculate workspace points
+for i = 1:length(theta1)
+for j = 1:length(theta2)
+for k = 1:length(theta3)
+% End-Effector Positions
+
+x = a1*cos(theta1(i)) + a2*cos(theta1(i) + theta2(j)) +
+a3*cos(theta1(i)+theta2(j)+theta3(k));
+y = a1*sin(theta1(i)) + a2*sin(theta1(i) + theta2(j)) +
+a3*sin(theta1(i)+theta2(j)+theta3(k));
+X = [X x];
+Y = [Y y];
+end
+end
+end
+% Plot Workspace
+figure
+plot(X, Y, '.', 'MarkerSize',5);
+axis equal
+grid on
+xlabel('X Position');
+ylabel('Y Position');
+title('Workspace of the 3-Axis PLanar Robot');
