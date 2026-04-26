@@ -1,0 +1,61 @@
+clc;
+clear;
+close all;
+%% Link parameters
+a1 = 0.5;
+a2 = 0.4;
+d1 = 0.3;
+d3 = 0.2;
+d4 = 0.5;
+%% Joint variables
+theta1 = deg2rad(30);
+theta2 = deg2rad(45);
+theta4 = deg2rad(60);
+%% Trigonometric terms
+C1 = cos(theta1); S1 = sin(theta1);
+C12 = cos(theta1-theta2); S12 = sin(theta1-theta2);
+C124 = cos(theta1-theta2-theta4);
+S124 = sin(theta1-theta2-theta4);
+%% Homogeneous Transformation Matrix
+T04 = [ C124 S124 0 a1*C1 + a2*C12;
+S124 -C124 0 a1*S1 + a2*S12;
+0 0 -1 d1 - d3 - d4;
+0 0 0 1 ];
+disp('Transformation Matrix T04 = ');
+disp(T04);
+%% End Effector Position
+Px = T04(1,4);
+Py = T04(2,4);
+Pz = T04(3,4);
+fprintf('End Effector Position:\n');
+fprintf('Px = %.4f m\n',Px);
+fprintf('Py = %.4f m\n',Py);
+fprintf('Pz = %.4f m\n',Pz);
+%% Orientation
+R = T04(1:3,1:3);
+disp('Orientation Matrix R = ');
+disp(R);
+%% Joint positions for plotting
+J0 = [0 0 0];
+J1 = [a1*C1 a1*S1 d1];
+J2 = [a1*C1 + a2*C12 a1*S1 + a2*S12 d1];
+J3 = [J2(1) J2(2) d1-d3];
+J4 = [Px Py Pz];
+%% Plot SCARA robot
+figure;
+hold on; grid on; axis equal;
+plot3([J0(1) J1(1)], [J0(2) J1(2)], [J0(3) J1(3)], ...
+'r-o','LineWidth',2,'MarkerFaceColor','r');
+plot3([J1(1) J2(1)], [J1(2) J2(2)], [J1(3) J2(3)], ...
+'b-o','LineWidth',2,'MarkerFaceColor','b');
+plot3([J2(1) J3(1)], [J2(2) J3(2)], [J2(3) J3(3)], ...
+'g-o','LineWidth',2,'MarkerFaceColor','g');
+plot3([J3(1) J4(1)], [J3(2) J4(2)], [J3(3) J4(3)], ...
+
+'m-o','LineWidth',2,'MarkerFaceColor','m');
+xlabel('X-axis');
+ylabel('Y-axis');
+zlabel('Z-axis');
+title('4-DOF SCARA Robot Manipulator');
+view(45,30);
+legend('Link 1','Link 2','Link 3','Link 4');
