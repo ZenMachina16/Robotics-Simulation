@@ -1,0 +1,68 @@
+(A) 2R Manipulator
+clc;
+clear;
+close all;
+a1 = 3;
+a2 = 2;
+w1 = 2.98;
+w2 = 3.81;
+C2 = (w1^2 + w2^2 - a1^2 - a2^2) / (2*a1*a2);
+q2 = acos(C2);
+S2 = sin(q2);
+num = (a1 + a2*C2)*w2 - (a2*S2)*w1;
+den = (a1 + a2*C2)*w1 + (a2*S2)*w2;
+q1 = atan2(num, den);
+disp(['q1 = ', num2str(rad2deg(q1))])
+disp(['q2 = ', num2str(rad2deg(q2))])
+x1 = a1*cos(q1);
+y1 = a1*sin(q1);
+x2 = x1 + a2*cos(q1+q2);
+y2 = y1 + a2*sin(q1+q2);
+figure
+plot([0 x1],[0 y1],'b','LineWidth',3)
+hold on
+plot([x1 x2],[y1 y2],'g','LineWidth',3)
+plot(w1,w2,'ro','MarkerFaceColor','r')
+grid on
+axis equal
+title('2R Manipulator')
+xlabel('X'); ylabel('Y');
+
+(B) 3R Manipulator
+clc;
+clear;
+close all;
+a1 = 3;
+a2 = 2;
+d3 = 1;
+w1 = 3.115;
+w2 = 3.43;
+w6 = 1.39;
+C2 = (w1^2 + w2^2 - a1^2 - a2^2) / (2*a1*a2);
+q2 = acos(C2);
+S2 = sin(q2);
+num = (a1 + a2*C2)*w2 - (a2*S2)*w1;
+den = (a1 + a2*C2)*w1 + (a2*S2)*w2;
+q1 = atan2(num, den);
+q3 = pi * log(abs(w6));
+disp(['q1 = ', num2str(rad2deg(q1))])
+disp(['q2 = ', num2str(rad2deg(q2))])
+disp(['q3 = ', num2str(rad2deg(q3))])
+x1 = a1*cos(q1);
+y1 = a1*sin(q1);
+x2 = x1 + a2*cos(q1+q2);
+y2 = y1 + a2*sin(q1+q2);
+theta = q1 + q2 + q3;
+L = 0.8;
+x_tool = x2 + L*cos(theta);
+y_tool = y2 + L*sin(theta);
+
+figure
+plot([0 x1 x2],[0 y1 y2],'b','LineWidth',3)
+hold on
+plot(w1,w2,'r+','MarkerSize',10)
+plot([x2 x_tool],[y2 y_tool],'g','LineWidth',2)
+grid on
+axis equal
+title('3R Manipulator')
+xlabel('X'); ylabel('Y');
